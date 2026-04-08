@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Service Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font-family: 'DM Sans', sans-serif; }
+    .font-display { font-family: 'Fraunces', serif; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .nav-link.active-nav { color: #f59e42; border-bottom: 2px solid #f59e42; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+    .toast { position: fixed; bottom: 24px; right: 24px; z-index: 1000; padding: 14px 28px; border-radius: 10px; color: #fff; font-weight: 600; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; pointer-events: auto; }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(245,158,66,0.3); }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-[#0f1117] text-[#e8e6e1] overflow-auto"><!-- Toast -->
+  <div id="toast" class="toast"></div><!-- Mobile menu overlay -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-black/60 z-40 hidden"></div><!-- Navigation -->
+  <nav id="navbar" class="sticky top-0 z-50 bg-[#181a22] border-b border-[#2a2d38] backdrop-blur-sm">
+   <div class="max-w-6xl mx-auto px-4 flex items-center justify-between h-16"><a href="#" onclick="navigate('home')" class="flex items-center gap-2">
+     <div class="w-9 h-9 rounded-lg bg-[#f59e42] flex items-center justify-center"><i data-lucide="graduation-cap" style="width:20px;height:20px;color:#181a22;"></i>
+     </div><span id="nav-title" class="font-display font-bold text-lg text-[#f59e42]">Student Service Portal</span> </a> <!-- Desktop nav -->
+    <div class="hidden md:flex items-center gap-1"><a href="#" onclick="navigate('home')" data-nav="home" class="nav-link px-3 py-2 text-sm font-medium rounded hover:text-[#f59e42] transition">Home</a> <a href="#" onclick="navigate('about')" data-nav="about" class="nav-link px-3 py-2 text-sm font-medium rounded hover:text-[#f59e42] transition">About</a> <a href="#" onclick="navigate('services')" data-nav="services" class="nav-link px-3 py-2 text-sm font-medium rounded hover:text-[#f59e42] transition">Services</a> <a href="#" onclick="navigate('contact')" data-nav="contact" class="nav-link px-3 py-2 text-sm font-medium rounded hover:text-[#f59e42] transition">Contact</a> <a href="#" onclick="navigate('admin')" data-nav="admin" class="nav-link px-3 py-2 text-sm font-medium rounded hover:text-[#f59e42] transition">Admin</a> <a href="#" onclick="navigate('login')" data-nav="login" class="nav-link ml-2 px-4 py-2 text-sm font-semibold bg-[#f59e42] text-[#181a22] rounded-lg hover:bg-[#e08c30] transition">Login</a>
+    </div><!-- Mobile hamburger --> <button id="mobile-menu-btn" class="md:hidden p-2 rounded hover:bg-[#2a2d38]" onclick="toggleMobileMenu()"> <i data-lucide="menu" style="width:24px;height:24px;"></i> </button>
+   </div><!-- Mobile menu -->
+   <div id="mobile-menu" class="hidden md:hidden bg-[#181a22] border-t border-[#2a2d38] pb-4 px-4"><a href="#" onclick="navigate('home');toggleMobileMenu()" class="block py-3 text-sm font-medium border-b border-[#2a2d38] hover:text-[#f59e42]">Home</a> <a href="#" onclick="navigate('about');toggleMobileMenu()" class="block py-3 text-sm font-medium border-b border-[#2a2d38] hover:text-[#f59e42]">About</a> <a href="#" onclick="navigate('services');toggleMobileMenu()" class="block py-3 text-sm font-medium border-b border-[#2a2d38] hover:text-[#f59e42]">Services</a> <a href="#" onclick="navigate('contact');toggleMobileMenu()" class="block py-3 text-sm font-medium border-b border-[#2a2d38] hover:text-[#f59e42]">Contact</a> <a href="#" onclick="navigate('admin');toggleMobileMenu()" class="block py-3 text-sm font-medium border-b border-[#2a2d38] hover:text-[#f59e42]">Admin</a> <a href="#" onclick="navigate('login');toggleMobileMenu()" class="block py-3 mt-2 text-sm font-semibold text-center bg-[#f59e42] text-[#181a22] rounded-lg hover:bg-[#e08c30]">Login</a>
+   </div>
+  </nav><!-- ========== PAGES ========== -->
+  <main id="main-content" class="w-full"><!-- HOME PAGE -->
+   <section id="page-home" class="page active fade-in">
+    <div class="relative overflow-hidden">
+     <div class="absolute inset-0 bg-gradient-to-br from-[#f59e42]/10 via-transparent to-[#f59e42]/5"></div>
+     <div class="max-w-6xl mx-auto px-4 py-20 md:py-32 relative">
+      <div class="max-w-2xl">
+       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f59e42]/15 text-[#f59e42] text-xs font-semibold mb-6"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Now Open for 2025 Enrollment
+       </div>
+       <h1 id="home-heading" class="font-display text-4xl md:text-6xl font-extrabold leading-tight mb-6">Welcome to the Student Service Portal</h1>
+       <p id="home-subtext" class="text-lg md:text-xl text-[#9a978f] mb-10 leading-relaxed">Your one-stop destination for academic support, career guidance, and student services — all in one place.</p>
+       <div class="flex flex-wrap gap-4"><button onclick="navigate('services')" class="px-6 py-3 bg-[#f59e42] text-[#181a22] font-semibold rounded-lg hover:bg-[#e08c30] transition flex items-center gap-2"> <i data-lucide="compass" style="width:18px;height:18px;"></i> Explore Services </button> <button onclick="navigate('contact')" class="px-6 py-3 border border-[#2a2d38] text-[#e8e6e1] font-semibold rounded-lg hover:border-[#f59e42] hover:text-[#f59e42] transition flex items-center gap-2"> <i data-lucide="mail" style="width:18px;height:18px;"></i> Get in Touch </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Stats -->
+    <div class="max-w-6xl mx-auto px-4 pb-20">
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 text-center card-hover">
+       <div class="text-3xl font-display font-bold text-[#f59e42]">
+        5K+
+       </div>
+       <div class="text-sm text-[#9a978f] mt-1">
+        Students Served
+       </div>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 text-center card-hover">
+       <div class="text-3xl font-display font-bold text-[#f59e42]">
+        12
+       </div>
+       <div class="text-sm text-[#9a978f] mt-1">
+        Services
+       </div>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 text-center card-hover">
+       <div class="text-3xl font-display font-bold text-[#f59e42]">
+        98%
+       </div>
+       <div class="text-sm text-[#9a978f] mt-1">
+        Satisfaction
+       </div>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 text-center card-hover">
+       <div class="text-3xl font-display font-bold text-[#f59e42]">
+        24/7
+       </div>
+       <div class="text-sm text-[#9a978f] mt-1">
+        Support
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ABOUT PAGE -->
+   <section id="page-about" class="page fade-in">
+    <div class="max-w-6xl mx-auto px-4 py-16 md:py-24">
+     <h1 class="font-display text-3xl md:text-5xl font-bold mb-4">About Us</h1>
+     <div class="w-16 h-1 bg-[#f59e42] rounded mb-10"></div>
+     <div class="grid md:grid-cols-2 gap-12">
+      <div>
+       <p id="about-text" class="text-[#9a978f] text-lg leading-relaxed mb-6">We are dedicated to empowering students with the resources, guidance, and support they need to succeed in their academic journey and beyond.</p>
+       <p class="text-[#9a978f] leading-relaxed mb-6">Founded in 2023, the Student Service Portal was created to bridge the gap between students and essential campus services. We believe every student deserves easy access to academic advising, career counseling, and wellness support.</p>
+       <div class="flex flex-wrap gap-3 mt-8"><span class="px-4 py-2 bg-[#f59e42]/10 text-[#f59e42] rounded-full text-sm font-medium">🎯 Mission-Driven</span> <span class="px-4 py-2 bg-[#f59e42]/10 text-[#f59e42] rounded-full text-sm font-medium">🤝 Student-First</span> <span class="px-4 py-2 bg-[#f59e42]/10 text-[#f59e42] rounded-full text-sm font-medium">🚀 Innovation</span>
+       </div>
+      </div>
+      <div class="space-y-6">
+       <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center">
+          <i data-lucide="target" style="width:20px;height:20px;color:#f59e42;"></i>
+         </div>
+         <h3 class="font-semibold text-lg">Our Mission</h3>
+        </div>
+        <p class="text-[#9a978f] text-sm">To provide seamless, accessible support services that help every student thrive academically and personally.</p>
+       </div>
+       <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center">
+          <i data-lucide="eye" style="width:20px;height:20px;color:#f59e42;"></i>
+         </div>
+         <h3 class="font-semibold text-lg">Our Vision</h3>
+        </div>
+        <p class="text-[#9a978f] text-sm">A world where no student is left without the guidance and resources needed to reach their full potential.</p>
+       </div>
+       <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center">
+          <i data-lucide="heart" style="width:20px;height:20px;color:#f59e42;"></i>
+         </div>
+         <h3 class="font-semibold text-lg">Our Values</h3>
+        </div>
+        <p class="text-[#9a978f] text-sm">Empathy, integrity, accessibility, and continuous improvement drive everything we do.</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SERVICES PAGE -->
+   <section id="page-services" class="page fade-in">
+    <div class="max-w-6xl mx-auto px-4 py-16 md:py-24">
+     <h1 class="font-display text-3xl md:text-5xl font-bold mb-4">Our Services</h1>
+     <div class="w-16 h-1 bg-[#f59e42] rounded mb-4"></div>
+     <p class="text-[#9a978f] text-lg mb-12 max-w-2xl">Comprehensive support tailored to every stage of your academic journey.</p>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="book-open" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Academic Advising</h3>
+       <p class="text-[#9a978f] text-sm">Personalized guidance on course selection, degree planning, and academic goals.</p>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="briefcase" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Career Counseling</h3>
+       <p class="text-[#9a978f] text-sm">Resume reviews, interview prep, and job placement assistance for your future.</p>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="heart-pulse" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Wellness Support</h3>
+       <p class="text-[#9a978f] text-sm">Mental health resources, stress management workshops, and counseling services.</p>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="wallet" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Financial Aid</h3>
+       <p class="text-[#9a978f] text-sm">Scholarship info, loan guidance, and budgeting tools to manage your finances.</p>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="users" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">Peer Tutoring</h3>
+       <p class="text-[#9a978f] text-sm">Connect with experienced student tutors for one-on-one or group study sessions.</p>
+      </div>
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 card-hover">
+       <div class="w-12 h-12 rounded-xl bg-[#f59e42]/15 flex items-center justify-center mb-4">
+        <i data-lucide="globe" style="width:24px;height:24px;color:#f59e42;"></i>
+       </div>
+       <h3 class="font-semibold text-lg mb-2">International Support</h3>
+       <p class="text-[#9a978f] text-sm">Visa assistance, cultural integration programs, and language support services.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- CONTACT PAGE -->
+   <section id="page-contact" class="page fade-in">
+    <div class="max-w-6xl mx-auto px-4 py-16 md:py-24">
+     <div class="grid md:grid-cols-2 gap-12">
+      <div>
+       <h1 class="font-display text-3xl md:text-5xl font-bold mb-4">Get in Touch</h1>
+       <div class="w-16 h-1 bg-[#f59e42] rounded mb-6"></div>
+       <p class="text-[#9a978f] text-lg mb-8">Have a question or need assistance? Send us a message and we'll get back to you promptly.</p>
+       <div class="space-y-4">
+        <div class="flex items-center gap-3 text-[#9a978f]">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center shrink-0">
+          <i data-lucide="mail" style="width:18px;height:18px;color:#f59e42;"></i>
+         </div><span>support@studentportal.edu</span>
+        </div>
+        <div class="flex items-center gap-3 text-[#9a978f]">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center shrink-0">
+          <i data-lucide="phone" style="width:18px;height:18px;color:#f59e42;"></i>
+         </div><span>+1 (555) 123-4567</span>
+        </div>
+        <div class="flex items-center gap-3 text-[#9a978f]">
+         <div class="w-10 h-10 rounded-lg bg-[#f59e42]/15 flex items-center justify-center shrink-0">
+          <i data-lucide="map-pin" style="width:18px;height:18px;color:#f59e42;"></i>
+         </div><span>123 Campus Drive, Education City</span>
+        </div>
+       </div>
+      </div>
+      <div>
+       <form id="contact-form" class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-8">
+        <div class="mb-5"><label for="contact-name" class="block text-sm font-medium mb-2">Name</label> <input type="text" id="contact-name" required placeholder="Your full name" class="w-full px-4 py-3 bg-[#0f1117] border border-[#2a2d38] rounded-lg text-[#e8e6e1] placeholder-[#555] focus:border-[#f59e42] transition">
+        </div>
+        <div class="mb-5"><label for="contact-email" class="block text-sm font-medium mb-2">Email</label> <input type="email" id="contact-email" required placeholder="you@example.com" class="w-full px-4 py-3 bg-[#0f1117] border border-[#2a2d38] rounded-lg text-[#e8e6e1] placeholder-[#555] focus:border-[#f59e42] transition">
+        </div>
+        <div class="mb-6"><label for="contact-message" class="block text-sm font-medium mb-2">Message</label> <textarea id="contact-message" required rows="4" placeholder="How can we help you?" class="w-full px-4 py-3 bg-[#0f1117] border border-[#2a2d38] rounded-lg text-[#e8e6e1] placeholder-[#555] focus:border-[#f59e42] transition resize-none"></textarea>
+        </div><button type="submit" id="contact-submit-btn" class="w-full py-3 bg-[#f59e42] text-[#181a22] font-semibold rounded-lg hover:bg-[#e08c30] transition flex items-center justify-center gap-2"> <i data-lucide="send" style="width:18px;height:18px;"></i> Send Message </button>
+        <div id="contact-status" class="mt-4 text-sm text-center hidden"></div>
+       </form>
+      </div>
+     </div>
+    </div>
+   </section><!-- ADMIN PAGE -->
+   <section id="page-admin" class="page fade-in">
+    <div class="max-w-6xl mx-auto px-4 py-16 md:py-24">
+     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+       <h1 class="font-display text-3xl md:text-5xl font-bold mb-2">Admin Dashboard</h1>
+       <div class="w-16 h-1 bg-[#f59e42] rounded"></div>
+      </div>
+      <div id="admin-count" class="px-4 py-2 bg-[#f59e42]/15 text-[#f59e42] rounded-full text-sm font-semibold">
+       0 Messages
+      </div>
+     </div>
+     <div id="admin-messages" class="space-y-4">
+      <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-12 text-center text-[#9a978f]"><i data-lucide="inbox" style="width:48px;height:48px;margin:0 auto 16px;opacity:0.4;"></i>
+       <p class="text-lg">No messages yet.</p>
+       <p class="text-sm mt-1">Submitted contact forms will appear here.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- LOGIN PAGE -->
+   <section id="page-login" class="page fade-in">
+    <div class="max-w-md mx-auto px-4 py-16 md:py-24">
+     <div class="text-center mb-8">
+      <div class="w-16 h-16 rounded-2xl bg-[#f59e42]/15 flex items-center justify-center mx-auto mb-4"><i data-lucide="lock" style="width:32px;height:32px;color:#f59e42;"></i>
+      </div>
+      <h1 class="font-display text-3xl font-bold mb-2">Admin Login</h1>
+      <p class="text-[#9a978f]">Enter your credentials to access the dashboard.</p>
+     </div>
+     <form id="login-form" class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-8">
+      <div class="mb-5"><label for="login-username" class="block text-sm font-medium mb-2">Username</label> <input type="text" id="login-username" required placeholder="admin" class="w-full px-4 py-3 bg-[#0f1117] border border-[#2a2d38] rounded-lg text-[#e8e6e1] placeholder-[#555] focus:border-[#f59e42] transition">
+      </div>
+      <div class="mb-6"><label for="login-password" class="block text-sm font-medium mb-2">Password</label>
+       <div class="relative"><input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 bg-[#0f1117] border border-[#2a2d38] rounded-lg text-[#e8e6e1] placeholder-[#555] focus:border-[#f59e42] transition pr-12"> <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#f59e42]"> <i id="eye-icon" data-lucide="eye" style="width:20px;height:20px;"></i> </button>
+       </div>
+      </div><button type="submit" class="w-full py-3 bg-[#f59e42] text-[#181a22] font-semibold rounded-lg hover:bg-[#e08c30] transition">Sign In</button>
+      <div id="login-status" class="mt-4 text-sm text-center hidden"></div>
+      <p class="text-center text-[#555] text-xs mt-4">Demo: admin / admin123</p>
+     </form>
+    </div>
+   </section>
+  </main><!-- Footer -->
+  <footer class="bg-[#181a22] border-t border-[#2a2d38] mt-auto">
+   <div class="max-w-6xl mx-auto px-4 py-8 text-center text-[#9a978f] text-sm"><span id="footer-text">© 2025 Student Service Portal. All rights reserved.</span>
+   </div>
+  </footer>
+  <script>
+  // ===== STATE =====
+  let allMessages = [];
+  let currentPage = 'home';
+
+  const defaultConfig = {
+    background_color: '#0f1117',
+    surface_color: '#181a22',
+    text_color: '#e8e6e1',
+    primary_action_color: '#f59e42',
+    secondary_action_color: '#9a978f',
+    font_family: 'DM Sans',
+    font_size: 16,
+    portal_title: 'Student Service Portal',
+    welcome_heading: 'Welcome to the Student Service Portal',
+    welcome_subtext: 'Your one-stop destination for academic support, career guidance, and student services — all in one place.',
+    about_text: 'We are dedicated to empowering students with the resources, guidance, and support they need to succeed in their academic journey and beyond.',
+    footer_text: '© 2025 Student Service Portal. All rights reserved.'
+  };
+
+  // ===== ELEMENT SDK =====
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      const c = key => config[key] || defaultConfig[key];
+
+      // Colors
+      document.body.style.backgroundColor = c('background_color');
+      document.body.style.color = c('text_color');
+      document.querySelectorAll('.bg-\\[\\#181a22\\]').forEach(el => el.style.backgroundColor = c('surface_color'));
+      document.getElementById('navbar').style.backgroundColor = c('surface_color');
+
+      // Text content
+      document.getElementById('nav-title').textContent = c('portal_title');
+      document.getElementById('home-heading').textContent = c('welcome_heading');
+      document.getElementById('home-subtext').textContent = c('welcome_subtext');
+      document.getElementById('about-text').textContent = c('about_text');
+      document.getElementById('footer-text').textContent = c('footer_text');
+
+      // Font
+      const font = c('font_family');
+      const baseSize = c('font_size');
+      document.body.style.fontFamily = `${font}, DM Sans, sans-serif`;
+      document.querySelectorAll('.font-display').forEach(el => {
+        el.style.fontFamily = `Fraunces, ${font}, serif`;
+      });
+      document.body.style.fontSize = `${baseSize}px`;
+    },
+    mapToCapabilities: (config) => {
+      const c = key => config[key] || defaultConfig[key];
+      const makeMutable = (key) => ({
+        get: () => c(key),
+        set: (v) => { config[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+      });
+      return {
+        recolorables: [
+          makeMutable('background_color'),
+          makeMutable('surface_color'),
+          makeMutable('text_color'),
+          makeMutable('primary_action_color'),
+          makeMutable('secondary_action_color')
+        ],
+        borderables: [],
+        fontEditable: makeMutable('font_family'),
+        fontSizeable: makeMutable('font_size')
+      };
+    },
+    mapToEditPanelValues: (config) => {
+      const c = key => config[key] || defaultConfig[key];
+      return new Map([
+        ['portal_title', c('portal_title')],
+        ['welcome_heading', c('welcome_heading')],
+        ['welcome_subtext', c('welcome_subtext')],
+        ['about_text', c('about_text')],
+        ['footer_text', c('footer_text')]
+      ]);
+    }
+  });
+
+  // ===== DATA SDK =====
+  const dataHandler = {
+    onDataChanged(data) {
+      allMessages = data;
+      renderAdmin(data);
+    }
+  };
+  window.dataSdk.init(dataHandler);
+
+  // ===== NAVIGATION =====
+  function navigate(page) {
+    currentPage = page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) target.classList.add('active');
+    // Update nav active state
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-nav'));
+    const activeLink = document.querySelector(`[data-nav="${page}"]`);
+    if (activeLink) activeLink.classList.add('active-nav');
+    window.scrollTo(0, 0);
+    lucide.createIcons();
+  }
+
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const overlay = document.getElementById('mobile-overlay');
+    menu.classList.toggle('hidden');
+    overlay.classList.toggle('hidden');
+  }
+  document.getElementById('mobile-overlay').addEventListener('click', toggleMobileMenu);
+
+  // ===== TOAST =====
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.backgroundColor = type === 'success' ? '#22c55e' : '#ef4444';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ===== CONTACT FORM =====
+  document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('contact-submit-btn');
+    const name = document.getElementById('contact-name').value.trim();
+    const email = document.getElementById('contact-email').value.trim();
+    const message = document.getElementById('contact-message').value.trim();
+    if (!name || !email || !message) return;
+
+    if (allMessages.length >= 999) {
+      showToast('Message limit reached. Please contact us directly.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Sending...';
+
+    const result = await window.dataSdk.create({
+      name,
+      email,
+      message,
+      submitted_at: new Date().toISOString()
+    });
+
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="send" style="width:18px;height:18px;"></i> Send Message';
+    lucide.createIcons();
+
+    if (result.isOk) {
+      showToast('Message sent successfully!');
+      document.getElementById('contact-form').reset();
+    } else {
+      showToast('Failed to send. Please try again.', 'error');
+    }
+  });
+
+  // ===== ADMIN RENDER =====
+  function renderAdmin(data) {
+    const container = document.getElementById('admin-messages');
+    const countEl = document.getElementById('admin-count');
+    countEl.textContent = `${data.length} Message${data.length !== 1 ? 's' : ''}`;
+
+    if (data.length === 0) {
+      container.innerHTML = `
+        <div class="bg-[#181a22] border border-[#2a2d38] rounded-xl p-12 text-center text-[#9a978f]">
+          <i data-lucide="inbox" style="width:48px;height:48px;margin:0 auto 16px;opacity:0.4;"></i>
+          <p class="text-lg">No messages yet.</p>
+          <p class="text-sm mt-1">Submitted contact forms will appear here.</p>
+        </div>`;
+      lucide.createIcons();
+      return;
+    }
+
+    const existingMap = new Map([...container.children].map(el => [el.dataset.id, el]));
+    const dataIds = new Set(data.map(m => m.__backendId));
+
+    // Remove deleted
+    existingMap.forEach((el, id) => { if (!dataIds.has(id)) el.remove(); });
+
+    // Add/update
+    data.slice().reverse().forEach((msg, i) => {
+      const id = msg.__backendId;
+      let el = container.querySelector(`[data-id="${id}"]`);
+      const date = msg.submitted_at ? new Date(msg.submitted_at).toLocaleString() : 'N/A';
+
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset.id = id;
+        el.className = 'bg-[#181a22] border border-[#2a2d38] rounded-xl p-6 fade-in';
+        container.appendChild(el);
+      }
+
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#f59e42]/15 flex items-center justify-center text-[#f59e42] font-bold text-sm">${(msg.name || '?')[0].toUpperCase()}</div>
+            <div>
+              <div class="font-semibold">${escapeHtml(msg.name || '')}</div>
+              <div class="text-xs text-[#9a978f]">${escapeHtml(msg.email || '')}</div>
+            </div>
+          </div>
+          <div class="text-xs text-[#555] flex items-center gap-1"><i data-lucide="clock" style="width:12px;height:12px;"></i> ${date}</div>
+        </div>
+        <p class="text-[#9a978f] text-sm leading-relaxed pl-13">${escapeHtml(msg.message || '')}</p>
+        <div class="mt-3 flex justify-end">
+          <button onclick="deleteMessage('${id}')" class="delete-btn text-xs text-[#555] hover:text-red-400 transition flex items-center gap-1 px-2 py-1 rounded hover:bg-red-400/10">
+            <i data-lucide="trash-2" style="width:12px;height:12px;"></i> Delete
+          </button>
+        </div>`;
+    });
+
+    // Reorder: newest first
+    const sorted = [...container.children].sort((a, b) => {
+      const ma = data.find(m => m.__backendId === a.dataset.id);
+      const mb = data.find(m => m.__backendId === b.dataset.id);
+      return (mb?.submitted_at || '').localeCompare(ma?.submitted_at || '');
+    });
+    sorted.forEach(el => container.appendChild(el));
+
+    lucide.createIcons();
+  }
+
+  async function deleteMessage(id) {
+    const msg = allMessages.find(m => m.__backendId === id);
+    if (!msg) return;
+
+    // Inline confirm
+    const el = document.querySelector(`[data-id="${id}"]`);
+    const btn = el.querySelector('.delete-btn');
+    if (btn.dataset.confirming === 'true') {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width:12px;height:12px;border-width:2px;border-color:rgba(239,68,68,0.3);border-top-color:#ef4444;"></span>';
+      const result = await window.dataSdk.delete(msg);
+      if (result.isOk) {
+        showToast('Message deleted.');
+      } else {
+        showToast('Failed to delete.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="trash-2" style="width:12px;height:12px;"></i> Delete';
+        lucide.createIcons();
+      }
+      return;
+    }
+    btn.dataset.confirming = 'true';
+    btn.innerHTML = '<i data-lucide="alert-circle" style="width:12px;height:12px;"></i> Confirm?';
+    btn.classList.add('text-red-400');
+    lucide.createIcons();
+    setTimeout(() => {
+      if (btn.dataset.confirming === 'true') {
+        btn.dataset.confirming = 'false';
+        btn.innerHTML = '<i data-lucide="trash-2" style="width:12px;height:12px;"></i> Delete';
+        btn.classList.remove('text-red-400');
+        lucide.createIcons();
+      }
+    }, 3000);
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ===== LOGIN =====
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value;
+    const status = document.getElementById('login-status');
+
+    if (u === 'admin' && p === 'admin123') {
+      status.className = 'mt-4 text-sm text-center text-green-400';
+      status.textContent = '✓ Login successful! Redirecting...';
+      status.classList.remove('hidden');
+      setTimeout(() => {
+        navigate('admin');
+        status.classList.add('hidden');
+        document.getElementById('login-form').reset();
+      }, 1000);
+    } else {
+      status.className = 'mt-4 text-sm text-center text-red-400';
+      status.textContent = '✗ Invalid credentials. Try admin / admin123';
+      status.classList.remove('hidden');
+    }
+  });
+
+  function togglePassword() {
+    const input = document.getElementById('login-password');
+    const icon = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.setAttribute('data-lucide', 'eye-off');
+    } else {
+      input.type = 'password';
+      icon.setAttribute('data-lucide', 'eye');
+    }
+    lucide.createIcons();
+  }
+
+  // Init
+  navigate('home');
+  lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e8ea019c7bde084',t:'MTc3NTYyMzU1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
